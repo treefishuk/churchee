@@ -28,6 +28,8 @@ namespace Churchee.Module.Events.Features.Queries
 
         public decimal? Longitude { get; private set; }
 
+        public bool Featured { get; private set; }
+
         public List<EventDateModel> Dates { get; private set; }
 
 
@@ -113,6 +115,12 @@ namespace Churchee.Module.Events.Features.Queries
             public Builder SetLongitude(decimal? longitude)
             {
                 _response.Longitude = longitude;
+                return this;
+            }
+
+            public Builder SetFeatured(bool featured)
+            {
+                _response.Featured = featured;
                 return this;
             }
 

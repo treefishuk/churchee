@@ -32,6 +32,8 @@ namespace Churchee.Module.Events.Entities
 
         public decimal? Longitude { get; private set; }
 
+        public bool Featured { get; set; }
+
         public ICollection<EventDate> EventDates { get; set; }
 
         public void UpdateLocation(string locationName, string city, string street, string postCode, string country, decimal? latitude, decimal? longitude)
@@ -45,11 +47,12 @@ namespace Churchee.Module.Events.Entities
             Longitude = longitude;
         }
 
-        public void UpdateInformation(string title, string description, string content)
+        public void UpdateInformation(string title, string description, string content, bool featured)
         {
             Title = title;
             Description = description;
             Content = content;
+            Featured = featured;
         }
 
         public void Publish()
@@ -179,6 +182,12 @@ namespace Churchee.Module.Events.Entities
             public Builder SetLongitude(decimal? longitude)
             {
                 _event.Longitude = longitude;
+                return this;
+            }
+
+            public Builder SetFeatured(bool featured)
+            {
+                _event.Featured = featured;
                 return this;
             }
 

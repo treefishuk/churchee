@@ -107,6 +107,17 @@ else
                 {
                     <RadzenTextBox Name="@(Prop.Name)" Value="@propertyStringValue" Change=@((value) => OnFieldChange(Prop, value)) />
                 }
+
+                if (dataType == typeof(bool).Name)
+                {
+                    var parsed = bool.Parse(propertyStringValue);
+
+                    <div class="rz-p-3">
+                        <RadzenSwitch Name="@(Prop.Name)" Value="@parsed" Change=@((value) => OnFieldChange(Prop, value)) />
+                    </div>
+
+                }
+
                 if (Prop.PropertyType == typeof(List<string>))
                 {
                     var list = Prop.GetValue(InputModel) as List<string>;

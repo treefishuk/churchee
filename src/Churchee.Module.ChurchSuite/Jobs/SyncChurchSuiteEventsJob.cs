@@ -102,7 +102,7 @@ namespace Churchee.Module.ChurchSuite.Jobs
                 return;
             }
 
-            dbEvent.UpdateInformation(item.Key.Name ?? dbEvent.Title, dbEvent.Description, item.Key.Description ?? dbEvent.Description);
+            dbEvent.UpdateInformation(item.Key.Name ?? dbEvent.Title, dbEvent.Description, item.Key.Description ?? dbEvent.Description, item.Key.Featured);
 
             dbEvent.UpdateLocation(item.Key.LocationName ?? dbEvent.LocationName, null, item.Key.LocationAddress ?? dbEvent.Street, string.Empty, string.Empty, item.Key.LocationLatitude, item.Key.LocationLongitude);
 
@@ -165,6 +165,7 @@ namespace Churchee.Module.ChurchSuite.Jobs
                  .SetLatitude(item.Key.LocationLatitude == null ? null : Convert.ToDecimal(item.Key.LocationLatitude.Value))
                  .SetLongitude(item.Key.LocationLongitude == null ? null : Convert.ToDecimal(item.Key.LocationLongitude.Value))
                  .SetImageUrl(item.Key.ImageLargeUrl)
+                 .SetFeatured(item.Key.Featured)
                  .SetPublished(true)
                  .Build();
 
@@ -212,7 +213,8 @@ namespace Churchee.Module.ChurchSuite.Jobs
                 LocationLongitude = x.Location?.Longitude == null ? null : Convert.ToDecimal(x.Location.Longitude.Value),
                 ImageSmallUrl = x.Images?.Small?.Url,
                 ImageMediumUrl = x.Images?.Medium?.Url,
-                ImageLargeUrl = x.Images?.Large?.Url
+                ImageLargeUrl = x.Images?.Large?.Url,
+                Featured = x.SignupOptions.Public?.Featured ?? false
             });
 
             return grouped;
@@ -220,7 +222,7 @@ namespace Churchee.Module.ChurchSuite.Jobs
 
         internal async Task<IEnumerable<ApiResponse>> GetFeedResult(Guid tenantId)
         {
-            var client = _clientFactory.CreateClient();
+            using var client = _clientFactory.CreateClient();
 
             string churchSuiteUri = await _settingStore.GetSettingValue(Guid.Parse(SettingKeys.ChurchSuiteEventsUrl), tenantId);
 

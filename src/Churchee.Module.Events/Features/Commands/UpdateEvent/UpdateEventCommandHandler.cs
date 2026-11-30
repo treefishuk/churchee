@@ -27,7 +27,8 @@ namespace Churchee.Module.Events.Features.Commands
 
             entity.UpdateInformation(title: request.Title,
                                    description: request.Description,
-                                   content: request.Content);
+                                   content: request.Content,
+                                   featured: request.Featured);
 
             entity.UpdateLocation(locationName: request.LocationName,
                                    city: request.City,

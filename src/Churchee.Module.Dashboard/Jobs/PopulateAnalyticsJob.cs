@@ -239,7 +239,7 @@ namespace Churchee.Module.Dashboard.Jobs
                 var updateByProperties = new List<string>
                 {
                     nameof(AnalyticsDailyReferrers.ApplicationTenantId),
-                    nameof(AnalyticsDailyPages.Date),
+                    nameof(AnalyticsDailyReferrers.Date),
                     nameof(AnalyticsDailyReferrers.Referrer)
                 };
 

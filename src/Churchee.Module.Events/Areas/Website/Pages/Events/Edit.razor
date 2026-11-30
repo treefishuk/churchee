@@ -96,6 +96,7 @@
         InputModel.Country = response.Country;
         InputModel.Latitude = response.Latitude;
         InputModel.Longitude = response.Longitude;
+        InputModel.Featured = response.Featured;
         InputModel.Image = new ImageUploadType
         {
             ThumbnailUrl = response.ImageUrl.StartsWith("/_content") ? response.ImageUrl : $"{TenantResolver.GetCDNPrefix()}{response.ImageUrl.Replace(".webp", "_t.webp")}",
@@ -125,14 +126,13 @@
             .SetCountry(InputModel.Country)
             .SetGeoCordinates(InputModel.Latitude, InputModel.Longitude)
             .SetDates(InputModel.Dates)
+            .SetFeatured(InputModel.Featured)
             .Build();
 
         var updateEventsResult = await Mediator.Send(command, CancellationToken);
 
-        if (updateEventsResult.IsSuccess)
-        {
-            NavigationManager.NavigateTo("/management/events");
-        }
+        NotificationService.Notify(updateEventsResult, "Saved Successfully");
+
     }
 
     public void CancelForm()

@@ -50,9 +50,13 @@ namespace Churchee.Module.Events.Features.Queries
         {
             foreach (var item in dataTableResponse.Data.Where(w => !string.IsNullOrEmpty(w.ImageUri)))
             {
+                string directory = Path.GetDirectoryName(item.ImageUri);
                 string fileName = Path.GetFileNameWithoutExtension(item.ImageUri);
+                string extension = Path.GetExtension(item.ImageUri);
 
-                item.ImageUri = item.ImageUri.Replace(fileName, $"{fileName}_t");
+                item.ImageUri = Path.Combine(
+                    directory ?? string.Empty,
+                    $"{fileName}_t{extension}");
             }
         }
     }
