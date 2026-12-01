@@ -25,6 +25,7 @@ namespace Churchee.Module.Videos.Entities
             var publishedDate = new DateTime(2024, 1, 1);
             string sourceName = "YouTube";
             string sourceId = "abc123";
+            string sourceGroup = "group";
             string title = "Test Video";
             string description = "A test video.";
             string thumbnailUrl = "https://example.com/thumb.jpg";
@@ -33,7 +34,7 @@ namespace Churchee.Module.Videos.Entities
             var before = DateTime.Now;
 
             // Act
-            var video = new Video(applicationTenantId, videoUri, publishedDate, sourceName, sourceId, title, description, thumbnailUrl, videosPath, pageTypeId);
+            var video = new Video(applicationTenantId, videoUri, publishedDate, sourceName, sourceId, sourceGroup, title, description, thumbnailUrl, videosPath, pageTypeId);
             var after = DateTime.Now;
 
             // Assert
