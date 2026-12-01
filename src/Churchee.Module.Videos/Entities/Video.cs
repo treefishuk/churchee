@@ -11,7 +11,7 @@ namespace Churchee.Module.Videos.Entities
             ThumbnailUrl = string.Empty;
         }
 
-        public Video(Guid applicationTenantId, string videoUri, DateTime publishedDate, string sourceName, string sourceId, string title, string description, string thumbnailUrl, string videosPath, Guid pageTypeId)
+        public Video(Guid applicationTenantId, string videoUri, DateTime publishedDate, string sourceName, string sourceId, string sourceGroup, string title, string description, string thumbnailUrl, string videosPath, Guid pageTypeId)
             : base(applicationTenantId, sourceName, title, title.ToURL(), description)
         {
             VideoUri = videoUri;
@@ -23,6 +23,7 @@ namespace Churchee.Module.Videos.Entities
             Url = $"/{videosPath.ToLowerInvariant()}/{title.ToURL()}";
             SourceName = sourceName;
             SourceId = sourceId;
+            SourceGroup = sourceGroup ?? "Default";
             Published = true;
         }
 
@@ -33,6 +34,8 @@ namespace Churchee.Module.Videos.Entities
         public DateTime PublishedDate { get; private set; }
 
         public DateTime SyncDate { get; private set; }
+
+        public string SourceGroup { get; set; }
 
     }
 }
