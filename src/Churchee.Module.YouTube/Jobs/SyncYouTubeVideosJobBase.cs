@@ -32,6 +32,11 @@ namespace Churchee.Module.YouTube.Jobs
 
             string playlistSetting = await _settingStore.GetSettingValue(SettingKeys.Playlist, applicationTenantId);
 
+            if (string.IsNullOrEmpty(playlistSetting))
+            {
+                return;
+            }
+
             string[] playlistIds = playlistSetting
                 .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 

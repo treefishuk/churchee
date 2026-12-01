@@ -214,7 +214,7 @@ namespace Churchee.Module.ChurchSuite.Jobs
                 ImageSmallUrl = x.Images?.Small?.Url,
                 ImageMediumUrl = x.Images?.Medium?.Url,
                 ImageLargeUrl = x.Images?.Large?.Url,
-                Featured = x.SignupOptions.Public?.Featured ?? false
+                Featured = x.SignupOptions?.Public?.Featured ?? false
             });
 
             return grouped;

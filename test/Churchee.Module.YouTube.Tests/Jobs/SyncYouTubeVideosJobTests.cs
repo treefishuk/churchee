@@ -75,9 +75,11 @@ namespace Churchee.Module.YouTube.Tests.Jobs
             var mockSettingStore = new Mock<ISettingStore>();
 
             string channelId = "123456";
+            string playlist = "78910";
 
             mockSettingStore.Setup(s => s.GetSettingValue(SettingKeys.ChannelId, It.IsAny<Guid>())).ReturnsAsync(channelId);
             mockSettingStore.Setup(s => s.GetSettingValue(SettingKeys.VideosPageName, It.IsAny<Guid>())).ReturnsAsync("Watch");
+            mockSettingStore.Setup(s => s.GetSettingValue(SettingKeys.Playlist, It.IsAny<Guid>())).ReturnsAsync(playlist);
 
             var mockDataStore = SetupMockDataStore();
 
@@ -116,9 +118,11 @@ namespace Churchee.Module.YouTube.Tests.Jobs
             var mockSettingStore = new Mock<ISettingStore>();
 
             string channelId = "123456";
+            string playlist = "78910";
 
             mockSettingStore.Setup(s => s.GetSettingValue(SettingKeys.ChannelId, It.IsAny<Guid>())).ReturnsAsync(channelId);
             mockSettingStore.Setup(s => s.GetSettingValue(SettingKeys.VideosPageName, It.IsAny<Guid>())).ReturnsAsync("Watch");
+            mockSettingStore.Setup(s => s.GetSettingValue(SettingKeys.Playlist, It.IsAny<Guid>())).ReturnsAsync(playlist);
 
             var mockDataStore = SetupMockDataStore();
 
@@ -150,9 +154,11 @@ namespace Churchee.Module.YouTube.Tests.Jobs
             var mockSettingStore = new Mock<ISettingStore>();
 
             string channelId = "123456";
+            string playlist = "78910";
 
             mockSettingStore.Setup(s => s.GetSettingValue(SettingKeys.ChannelId, It.IsAny<Guid>())).ReturnsAsync(channelId);
             mockSettingStore.Setup(s => s.GetSettingValue(SettingKeys.VideosPageName, It.IsAny<Guid>())).ReturnsAsync("Watch");
+            mockSettingStore.Setup(s => s.GetSettingValue(SettingKeys.Playlist, It.IsAny<Guid>())).ReturnsAsync(playlist);
 
             var mockDataStore = SetupMockDataStore();
 

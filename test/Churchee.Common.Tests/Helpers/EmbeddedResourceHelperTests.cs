@@ -9,7 +9,7 @@ namespace Churchee.Common.Tests.Helpers
         {
             string result = EmbeddedResourceHelper.ReadTemplate("TestTemplate");
 
-            Assert.Equal("<h1>Embedded test template</h1>\n", result);
+            Assert.Equal("<h1>Embedded test template</h1>\r\n", result);
         }
 
         [Fact]

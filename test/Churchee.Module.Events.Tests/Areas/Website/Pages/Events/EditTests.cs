@@ -10,6 +10,7 @@ using Churchee.Test.Helpers.Blazor;
 using Churchee.Test.Helpers.Validation;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using Radzen;
 
 namespace Churchee.Module.Events.Tests.Areas.Website.Pages.Events
 {
@@ -81,8 +82,9 @@ namespace Churchee.Module.Events.Tests.Areas.Website.Pages.Events
             cut.Find(".sticky-formButtons .rz-success").Click();
 
             //assert
-            var navMan = Services.GetRequiredService<BunitNavigationManager>();
-            navMan.Uri.Should().Be("http://localhost/management/events");
+            NotificationService.Notifications.Count.Should().Be(1);
+            NotificationService.Notifications[0].Summary.Should().Be("Saved Successfully");
+            NotificationService.Notifications[0].Severity.Should().Be(NotificationSeverity.Success);
 
         }
 
