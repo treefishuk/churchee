@@ -35,7 +35,7 @@ namespace Churchee.Module.Videos.Entities
 
         public DateTime SyncDate { get; private set; }
 
-        public string SourceGroup { get; set; }
+        public string? SourceGroup { get; set; }
 
     }
 }
