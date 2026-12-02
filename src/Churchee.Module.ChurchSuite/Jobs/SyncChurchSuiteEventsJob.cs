@@ -222,7 +222,7 @@ namespace Churchee.Module.ChurchSuite.Jobs
 
         internal async Task<IEnumerable<ApiResponse>> GetFeedResult(Guid tenantId)
         {
-            using var client = _clientFactory.CreateClient();
+            var client = _clientFactory.CreateClient();
 
             string churchSuiteUri = await _settingStore.GetSettingValue(Guid.Parse(SettingKeys.ChurchSuiteEventsUrl), tenantId);
 
