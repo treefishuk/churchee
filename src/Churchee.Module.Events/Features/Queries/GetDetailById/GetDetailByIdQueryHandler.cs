@@ -46,6 +46,7 @@ namespace Churchee.Module.Events.Features.Queries
                 .SetLatitude(entity.Latitude)
                 .SetLongitude(entity.Longitude)
                 .SetDates(dateList)
+                .SetFeatured(entity.Featured)
                 .Build();
 
             return response;

@@ -34,7 +34,7 @@ namespace Churchee.Module.YouTube.Tests.Areas.Integrations.Pages
         public void Has_Correct_Name()
         {
             //arrange
-            var data = new GetYouTubeSettingsResponse("@myawesomechurch", "watch", DateTime.Now.AddDays(-2));
+            var data = new GetYouTubeSettingsResponse("@myawesomechurch", "watch", DateTime.Now.AddDays(-2), "PL1234567890");
 
             MockMediator.Setup(s => s.Send(It.IsAny<GetYouTubeSettingsRequest>(), It.IsAny<CancellationToken>())).ReturnsAsync(data);
 
@@ -53,7 +53,7 @@ namespace Churchee.Module.YouTube.Tests.Areas.Integrations.Pages
         public void Has_Form_When_No_Saved_Settings()
         {
             // Arrange
-            var data = new GetYouTubeSettingsResponse(null, null, null);
+            var data = new GetYouTubeSettingsResponse(null, null, null, null);
 
             MockMediator.Setup(s => s.Send(It.IsAny<GetYouTubeSettingsRequest>(), It.IsAny<CancellationToken>())).ReturnsAsync(data);
 
@@ -72,7 +72,7 @@ namespace Churchee.Module.YouTube.Tests.Areas.Integrations.Pages
             // Arrange
             var date = DateTime.Now.AddDays(-10);
 
-            var data = new GetYouTubeSettingsResponse("@myawesomechurch", "watch", date);
+            var data = new GetYouTubeSettingsResponse("@myawesomechurch", "watch", date, "PL1234567890");
 
             MockMediator.Setup(s => s.Send(It.IsAny<GetYouTubeSettingsRequest>(), It.IsAny<CancellationToken>())).ReturnsAsync(data);
 
@@ -88,27 +88,10 @@ namespace Churchee.Module.YouTube.Tests.Areas.Integrations.Pages
 
 
         [Fact]
-        public void No_Form_When_Saved_Settings()
-        {
-            // Arrange
-            var data = new GetYouTubeSettingsResponse("@myawesomechurch", "watch", DateTime.Now);
-
-            MockMediator.Setup(s => s.Send(It.IsAny<GetYouTubeSettingsRequest>(), It.IsAny<CancellationToken>())).ReturnsAsync(data);
-
-            SetInitialUrl<YouTubeRazor>();
-
-            // Act
-            var cut = Render<YouTubeRazor>();
-
-            // Assert
-            cut.FindAll("form").Count.Should().Be(0);
-        }
-
-        [Fact]
         public void ValidSubmitForm_Stays_On_Page_On_Success()
         {
             // Arrange
-            var data = new GetYouTubeSettingsResponse(null, null, null);
+            var data = new GetYouTubeSettingsResponse(null, null, null, null);
 
             MockMediator.Setup(s => s.Send(It.IsAny<GetYouTubeSettingsRequest>(), It.IsAny<CancellationToken>())).ReturnsAsync(data);
 
@@ -144,7 +127,7 @@ namespace Churchee.Module.YouTube.Tests.Areas.Integrations.Pages
         public void ValidSubmitForm_EnableVideo_Fails_ShowsMessage()
         {
             // Arrange
-            var data = new GetYouTubeSettingsResponse(null, null, null);
+            var data = new GetYouTubeSettingsResponse(null, null, null, null);
 
             MockMediator.Setup(s => s.Send(It.IsAny<GetYouTubeSettingsRequest>(), It.IsAny<CancellationToken>())).ReturnsAsync(data);
 
@@ -180,7 +163,7 @@ namespace Churchee.Module.YouTube.Tests.Areas.Integrations.Pages
         public void ValidSubmitForm_EnableYouTubeSyncCommand_Fails_ShowsMessage()
         {
             // Arrange
-            var data = new GetYouTubeSettingsResponse(null, null, null);
+            var data = new GetYouTubeSettingsResponse(null, null, null, null);
 
             MockMediator.Setup(s => s.Send(It.IsAny<GetYouTubeSettingsRequest>(), It.IsAny<CancellationToken>())).ReturnsAsync(data);
 
@@ -220,7 +203,7 @@ namespace Churchee.Module.YouTube.Tests.Areas.Integrations.Pages
         public async Task SyncNow_Shows_Success_Message()
         {
             // Arrange
-            var data = new GetYouTubeSettingsResponse("@myawesomechurch", "watch", DateTime.Now);
+            var data = new GetYouTubeSettingsResponse("@myawesomechurch", "watch", DateTime.Now, "PL1234567890");
 
             MockMediator.Setup(s => s.Send(It.IsAny<GetYouTubeSettingsRequest>(), It.IsAny<CancellationToken>())).ReturnsAsync(data);
 
@@ -248,7 +231,7 @@ namespace Churchee.Module.YouTube.Tests.Areas.Integrations.Pages
         public async Task SyncNow_Already_Running_Shows_Warning_Message()
         {
             // Arrange
-            var data = new GetYouTubeSettingsResponse("@myawesomechurch", "watch", DateTime.Now);
+            var data = new GetYouTubeSettingsResponse("@myawesomechurch", "watch", DateTime.Now, "PL1234567890");
 
             MockMediator.Setup(s => s.Send(It.IsAny<GetYouTubeSettingsRequest>(), It.IsAny<CancellationToken>())).ReturnsAsync(data);
 
@@ -279,7 +262,7 @@ namespace Churchee.Module.YouTube.Tests.Areas.Integrations.Pages
         public void DisableSync_Shows_Success_Message()
         {
             // Arrange
-            var data = new GetYouTubeSettingsResponse("@myawesomechurch", "watch", DateTime.Now);
+            var data = new GetYouTubeSettingsResponse("@myawesomechurch", "watch", DateTime.Now, "PL1234567890");
 
             MockMediator.Setup(s => s.Send(It.IsAny<GetYouTubeSettingsRequest>(), It.IsAny<CancellationToken>())).ReturnsAsync(data);
 

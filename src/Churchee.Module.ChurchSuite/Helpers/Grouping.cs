@@ -12,6 +12,7 @@
         public string ImageSmallUrl { get; set; }
         public string ImageMediumUrl { get; set; }
         public string ImageLargeUrl { get; set; }
+        public bool Featured { get; set; }
 
         public override bool Equals(object obj)
         {
@@ -25,7 +26,9 @@
                    LocationLongitude == grouping.LocationLongitude &&
                    ImageSmallUrl == grouping.ImageSmallUrl &&
                    ImageMediumUrl == grouping.ImageMediumUrl &&
-                   ImageLargeUrl == grouping.ImageLargeUrl;
+                   ImageLargeUrl == grouping.ImageLargeUrl &&
+                   Featured == grouping.Featured;
+
         }
 
         public override int GetHashCode()
@@ -41,6 +44,7 @@
             hash.Add(ImageSmallUrl);
             hash.Add(ImageMediumUrl);
             hash.Add(ImageLargeUrl);
+            hash.Add(Featured);
             return hash.ToHashCode();
         }
     }

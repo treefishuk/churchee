@@ -1,8 +1,8 @@
 ﻿using Churchee.Common.Abstractions.Auth;
 using Churchee.Common.Abstractions.Queue;
 using Churchee.Common.Storage;
-using Churchee.Module.YouTube.Helpers;
 using Churchee.CQRS.Abstractions;
+using Churchee.Module.YouTube.Helpers;
 
 namespace Churchee.Module.YouTube.Features.YouTube.Queries
 {
@@ -29,7 +29,9 @@ namespace Churchee.Module.YouTube.Features.YouTube.Queries
 
             var lastRun = _jobService.GetLastRunDate($"{applicationTenantId}_YouTubeVideos");
 
-            return new GetYouTubeSettingsResponse(handle, pageNameForVideos, lastRun);
+            string playlistIds = await _store.GetSettingValue(SettingKeys.Playlist, applicationTenantId);
+
+            return new GetYouTubeSettingsResponse(handle, pageNameForVideos, lastRun, playlistIds);
         }
     }
 }

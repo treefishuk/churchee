@@ -52,6 +52,8 @@ namespace Churchee.Module.Events.Areas.Website.Models
         [DataType(DataTypes.GeoCoordinates)]
         public decimal? Longitude { get; set; }
 
+        public bool Featured { get; set; }
+
         public List<EventDateModel> Dates { get; set; }
 
     }

@@ -118,8 +118,9 @@ namespace Churchee.Module.Facebook.Events.Jobs
                 return;
             }
 
-            dbEvent.UpdateInformation(item.Name ?? dbEvent.Title, item.Description ?? dbEvent.Description, item.Description ?? dbEvent.Description);
+            dbEvent.UpdateInformation(item.Name ?? dbEvent.Title, item.Description ?? dbEvent.Description, item.Description ?? dbEvent.Description, false);
             dbEvent.UpdateLocation(item.Place?.Name ?? dbEvent.LocationName, item.Place?.Location?.City ?? dbEvent.City, item.Place?.Location?.Street ?? dbEvent.Street, item.Place?.Location?.Zip ?? dbEvent.PostCode, item.Place?.Location?.Country ?? dbEvent.Country, Convert.ToDecimal(item.Place?.Location?.Latitude ?? 0d), Convert.ToDecimal(item.Place?.Location?.Longitude ?? 0d));
+            dbEvent.Publish();
 
             string imageUrl = item.Cover?.Source ?? string.Empty;
 
@@ -171,6 +172,7 @@ namespace Churchee.Module.Facebook.Events.Jobs
                 .SetLatitude(Convert.ToDecimal(item.Place?.Location?.Latitude ?? 0d))
                 .SetLongitude(Convert.ToDecimal(item.Place?.Location?.Longitude ?? 0d))
                 .SetDatesFromUtc(item.StartTime, item.EndTime, timezone)
+                .SetPublished(true)
                 .Build();
 
             string imageUrl = item.Cover?.Source ?? string.Empty;

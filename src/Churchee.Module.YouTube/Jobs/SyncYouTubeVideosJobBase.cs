@@ -30,17 +30,32 @@ namespace Churchee.Module.YouTube.Jobs
         {
             string channelId = await _settingStore.GetSettingValue(SettingKeys.ChannelId, applicationTenantId);
 
-            string playlist = await _settingStore.GetSettingValue(SettingKeys.Playlist, applicationTenantId);
+            string playlistSetting = await _settingStore.GetSettingValue(SettingKeys.Playlist, applicationTenantId);
 
+            if (string.IsNullOrEmpty(playlistSetting))
+            {
+                return;
+            }
+
+            string[] playlistIds = playlistSetting
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+            foreach (string playlistId in playlistIds)
+            {
+                using var httpClient = await SyncVideoPlaylist(applicationTenantId, videoCount, channelId, playlistId, cancellationToken);
+            }
+        }
+
+        private async Task<HttpClient> SyncVideoPlaylist(Guid applicationTenantId, int videoCount, string channelId, string playlistId, CancellationToken cancellationToken)
+        {
             string videosPath = await _settingStore.GetSettingValue(SettingKeys.VideosPageName, applicationTenantId);
 
             var tokenRepo = _dataStore.GetRepository<Token>();
 
             string apiKey = await tokenRepo.FirstOrDefaultAsync(new GetTokenByKeySpecification(SettingKeys.ApiKeyToken, applicationTenantId), s => s.Value, cancellationToken);
 
-            string getVideosUrl = $"https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId={playlist}&order=date&type=video&maxResults={videoCount}&key={apiKey}";
-
-            using var httpClient = _httpClientFactory.CreateClient();
+            string getVideosUrl = $"https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId={playlistId}&order=date&type=video&maxResults={videoCount}&key={apiKey}";
+            var httpClient = _httpClientFactory.CreateClient();
 
             var response = await httpClient.GetAsync(getVideosUrl, cancellationToken);
 
@@ -72,15 +87,17 @@ namespace Churchee.Module.YouTube.Jobs
 
                 if (!alreadyExists)
                 {
-                    await AddNewVideo(applicationTenantId, videosPath, item, cancellationToken);
+                    await AddNewVideo(applicationTenantId, videosPath, item, playlistId, cancellationToken);
                 }
 
                 await _dataStore.SaveChangesAsync(cancellationToken);
 
             }
+
+            return httpClient;
         }
 
-        private async Task AddNewVideo(Guid applicationTenantId, string videosPath, YouTubeVideo item, CancellationToken cancellationToken)
+        private async Task AddNewVideo(Guid applicationTenantId, string videosPath, YouTubeVideo item, string sourceGroup, CancellationToken cancellationToken)
         {
             var videoDetailPageTypeId = await _dataStore.GetRepository<PageType>().FirstOrDefaultAsync(new PageTypeFromSystemKeySpecification(PageTypes.VideoDetailPageTypeId, applicationTenantId), s => s.Id, cancellationToken);
 
@@ -94,6 +111,7 @@ namespace Churchee.Module.YouTube.Jobs
                 publishedDate: item.Snippet.PublishedAt,
                 sourceName: "YouTube",
                 sourceId: item.Snippet.ResourceId.VideoId,
+                sourceGroup: sourceGroup,
                 title: WebUtility.HtmlDecode(item.Snippet.Title),
                 description: WebUtility.HtmlDecode(item.Snippet.Description),
                 thumbnailUrl: item.Snippet.Thumbnails.High.Url,

@@ -18,6 +18,8 @@ namespace Churchee.Module.Events.Registration
 
                 etb.Property(e => e.PostCode).HasMaxLength(20);
 
+                etb.Property(e => e.Featured).HasDefaultValue(false);
+
                 etb.Property(t => t.Content).HasColumnType("nvarchar(max)");
 
                 etb.HasMany(x => x.EventDates).WithOne(o => o.Event).HasForeignKey(x => x.EventId).OnDelete(DeleteBehavior.Cascade);
