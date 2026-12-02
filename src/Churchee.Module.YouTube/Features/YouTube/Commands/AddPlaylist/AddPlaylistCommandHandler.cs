@@ -19,11 +19,20 @@ namespace Churchee.Module.YouTube.Features.YouTube.Commands.AddPlaylist
 
         public async Task<CommandResponse> Handle(AddPlaylistCommand request, CancellationToken cancellationToken)
         {
+            var response = new CommandResponse();
+
+            if (string.IsNullOrWhiteSpace(request?.Playlists))
+            {
+                response.AddError("Playlists cannot be empty.", nameof(request.Playlists));
+
+                return response;
+            }
+
             var applicationTenantId = await _currentUser.GetApplicationTenantId();
 
             await _settingStore.AddOrUpdateSetting(SettingKeys.Playlist, applicationTenantId, "YouTube Playlist Id", request.Playlists);
 
-            return new CommandResponse();
+            return response;
         }
     }
 }
