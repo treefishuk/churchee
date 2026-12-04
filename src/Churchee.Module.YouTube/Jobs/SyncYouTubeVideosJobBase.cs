@@ -55,6 +55,7 @@ namespace Churchee.Module.YouTube.Jobs
             string apiKey = await tokenRepo.FirstOrDefaultAsync(new GetTokenByKeySpecification(SettingKeys.ApiKeyToken, applicationTenantId), s => s.Value, cancellationToken);
 
             string getVideosUrl = $"https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId={playlistId}&order=date&type=video&maxResults={videoCount}&key={apiKey}";
+
             var httpClient = _httpClientFactory.CreateClient();
 
             var response = await httpClient.GetAsync(getVideosUrl, cancellationToken);
@@ -79,7 +80,7 @@ namespace Churchee.Module.YouTube.Jobs
 
             var videoRepo = _dataStore.GetRepository<Video>();
 
-            foreach (var item in deserializedResponse.Items.Where(w => w.Snippet.ChannelId == channelId))
+            foreach (var item in deserializedResponse.Items.Where(w => w.Snippet.ChannelId == channelId && w.Snippet.Title != "Private video"))
             {
                 string videoUri = $"https://youtu.be/{item.Snippet.ResourceId.VideoId}";
 
