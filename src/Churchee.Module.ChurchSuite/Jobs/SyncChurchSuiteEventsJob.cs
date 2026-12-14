@@ -101,7 +101,7 @@ namespace Churchee.Module.ChurchSuite.Jobs
                 return;
             }
 
-            dbEvent.UpdateInformation(item.Key.Name ?? dbEvent.Title, dbEvent.Description, item.Key.Description ?? dbEvent.Content, item.Key.Featured);
+            dbEvent.UpdateInformation(item.Key.Name ?? dbEvent.Title, item.Key.Description ?? dbEvent.Description, item.Key.Description ?? dbEvent.Content, item.Key.Featured);
 
             dbEvent.UpdateLocation(item.Key.LocationName ?? dbEvent.LocationName, null, item.Key.LocationAddress ?? dbEvent.Street, string.Empty, string.Empty, item.Key.LocationLatitude, item.Key.LocationLongitude);
 
