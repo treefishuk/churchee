@@ -58,8 +58,7 @@ namespace Churchee.Module.ChurchSuite.Tests.Jobs
 
             string json = JsonSerializer.Serialize(new List<ApiResponse>() {
 
-                new ApiResponse
-                {
+                new() {
                     Id = 1,
                     Name = "Test Event",
                     Sequence = 1234,
@@ -69,8 +68,7 @@ namespace Churchee.Module.ChurchSuite.Tests.Jobs
                     Status = "confirmed",
                     PublicVisible = true,
                 },
-                new ApiResponse
-                {
+                new() {
                     Id = 2,
                     Name = "Test Event",
                     Sequence = 1234,
@@ -82,8 +80,9 @@ namespace Churchee.Module.ChurchSuite.Tests.Jobs
                 }
             });
 
+            using var fakeHandler = new FakeHttpMessageHandler(HttpStatusCode.OK, json);
 
-            var httpClient = new HttpClient(new FakeHttpMessageHandler(HttpStatusCode.OK, json))
+            using var httpClient = new HttpClient(fakeHandler)
             {
                 BaseAddress = new Uri("http://localhost/")
             };
@@ -103,7 +102,9 @@ namespace Churchee.Module.ChurchSuite.Tests.Jobs
             // Arrange
             string json = JsonSerializer.Serialize(new List<ApiResponse>());
 
-            var httpClient = new HttpClient(new FakeHttpMessageHandler(HttpStatusCode.OK, json))
+            using var fakeHandler = new FakeHttpMessageHandler(HttpStatusCode.OK, json);
+
+            using var httpClient = new HttpClient(fakeHandler)
             {
                 BaseAddress = new Uri("http://localhost/")
             };
@@ -124,8 +125,7 @@ namespace Churchee.Module.ChurchSuite.Tests.Jobs
         {
             // Arrange
             string json = JsonSerializer.Serialize(new List<ApiResponse>() {
-                new ApiResponse
-                {
+                new() {
                     Id = 1,
                     Name = "Test Event",
                     Sequence = 1234,
@@ -135,8 +135,7 @@ namespace Churchee.Module.ChurchSuite.Tests.Jobs
                     Status = "confirmed",
                     PublicVisible = true,
                 },
-                new ApiResponse
-                {
+                new() {
                     Id = 2,
                     Name = "Test Event",
                     Sequence = 1234,
@@ -149,7 +148,9 @@ namespace Churchee.Module.ChurchSuite.Tests.Jobs
 
             });
 
-            var httpClient = new HttpClient(new FakeHttpMessageHandler(HttpStatusCode.OK, json))
+            using var fakeHandler = new FakeHttpMessageHandler(HttpStatusCode.OK, json);
+
+            using var httpClient = new HttpClient(fakeHandler)
             {
                 BaseAddress = new Uri("http://localhost/")
             };
@@ -171,8 +172,7 @@ namespace Churchee.Module.ChurchSuite.Tests.Jobs
         {
             // Arrange
             string json = JsonSerializer.Serialize(new List<ApiResponse>() {
-                new ApiResponse
-                {
+                new() {
                     Id = 1,
                     Name = "Test Event",
                     Sequence = 9876,
@@ -182,8 +182,7 @@ namespace Churchee.Module.ChurchSuite.Tests.Jobs
                     Status = "confirmed",
                     PublicVisible = true,
                 },
-                new ApiResponse
-                {
+                new() {
                     Id = 2,
                     Name = "Test Event",
                     Sequence = 1234,
@@ -196,7 +195,9 @@ namespace Churchee.Module.ChurchSuite.Tests.Jobs
 
             });
 
-            var httpClient = new HttpClient(new FakeHttpMessageHandler(HttpStatusCode.OK, json))
+            using var fakeHandler = new FakeHttpMessageHandler(HttpStatusCode.OK, json);
+
+            using var httpClient = new HttpClient(fakeHandler)
             {
                 BaseAddress = new Uri("http://localhost/")
             };
@@ -219,8 +220,7 @@ namespace Churchee.Module.ChurchSuite.Tests.Jobs
         {
             // Arrange
             string json = JsonSerializer.Serialize(new List<ApiResponse>() {
-                new ApiResponse
-                {
+                new() {
                     Id = 1,
                     Name = "Test Event",
                     Sequence = 9876,
@@ -242,7 +242,9 @@ namespace Churchee.Module.ChurchSuite.Tests.Jobs
 
             eventRepoMock.Setup(s => s.FirstOrDefaultAsync(It.IsAny<GetEventByChurchSuiteSequenceSpecification>(), It.IsAny<CancellationToken>())).ReturnsAsync(existingEvent);
 
-            var httpClient = new HttpClient(new FakeHttpMessageHandler(HttpStatusCode.OK, json))
+            using var fakeHandler = new FakeHttpMessageHandler(HttpStatusCode.OK, json);
+
+            using var httpClient = new HttpClient(fakeHandler)
             {
                 BaseAddress = new Uri("http://localhost/")
             };
@@ -263,7 +265,9 @@ namespace Churchee.Module.ChurchSuite.Tests.Jobs
         [Fact]
         public async Task Http_Response_Error_Gets_Logged()
         {
-            var httpClient = new HttpClient(new FakeHttpMessageHandler(HttpStatusCode.Forbidden, "Epic fail"))
+            using var fakeHandler = new FakeHttpMessageHandler(HttpStatusCode.Forbidden, "Epic fail");
+
+            using var httpClient = new HttpClient(fakeHandler)
             {
                 BaseAddress = new Uri("http://localhost/")
             };
@@ -315,7 +319,9 @@ namespace Churchee.Module.ChurchSuite.Tests.Jobs
 
             var imageResponse = new HttpResponseMessage(HttpStatusCode.Forbidden);
 
-            var httpClient = new HttpClient(new FakeHttpMessageHandler(jsonResponse, imageResponse))
+            using var fakeHandler = new FakeHttpMessageHandler(jsonResponse, imageResponse);
+
+            using var httpClient = new HttpClient(fakeHandler)
             {
                 BaseAddress = new Uri("http://localhost/")
             };
@@ -347,36 +353,11 @@ namespace Churchee.Module.ChurchSuite.Tests.Jobs
                 .Setup(r => r.Create(It.IsAny<Event>()))
                 .Callback<Event>(createdEvents.Add);
 
-            string json = JsonSerializer.Serialize(new List<ApiResponse>
-            {
-                new ApiResponse
-                {
-                    Id = 1,
-                    Identifier = "occurrence-one",
-                    Sequence = 982,
-                    Name = "Stay and Play",
-                    DatetimeStart = new DateTime(2026, 12, 14, 15, 30, 0),
-                    DatetimeEnd = new DateTime(2026, 12, 14, 16, 30, 0),
-                    Description = "First occurrence description.",
-                    Status = "confirmed",
-                    PublicVisible = true
-                },
-                new ApiResponse
-                {
-                    Id = 2,
-                    Identifier = "occurrence-two",
-                    Sequence = 982,
-                    Name = "Stay and Play",
-                    DatetimeStart = new DateTime(2026, 12, 21, 15, 30, 0),
-                    DatetimeEnd = new DateTime(2026, 12, 21, 16, 30, 0),
-                    Description = "Second occurrence description.",
-                    Status = "confirmed",
-                    PublicVisible = true
-                }
-            });
+            string json = TwoJsonEntriesWithSameSequenceId();
 
-            var httpClient = new HttpClient(
-                new FakeHttpMessageHandler(HttpStatusCode.OK, json))
+            using var fakeHandler = new FakeHttpMessageHandler(HttpStatusCode.OK, json);
+
+            using var httpClient = new HttpClient(fakeHandler)
             {
                 BaseAddress = new Uri("http://localhost/")
             };
@@ -408,6 +389,8 @@ namespace Churchee.Module.ChurchSuite.Tests.Jobs
             createdEvent.EventDates.Should().HaveCount(2);
         }
 
+
+
         [Fact]
         public async Task ExecuteAsync_Creates_SeparateEvents_When_Sequence_Is_Null()
         {
@@ -418,36 +401,11 @@ namespace Churchee.Module.ChurchSuite.Tests.Jobs
                 .Setup(r => r.Create(It.IsAny<Event>()))
                 .Callback<Event>(createdEvents.Add);
 
-            string json = JsonSerializer.Serialize(new List<ApiResponse>
-            {
-                new ApiResponse
-                {
-                    Id = 1034,
-                    Identifier = "xjiggo3l",
-                    Sequence = null,
-                    Name = "Carols in the Car Park",
-                    DatetimeStart = new DateTime(2026, 12, 20, 16, 0, 0),
-                    DatetimeEnd = new DateTime(2026, 12, 20, 17, 0, 0),
-                    Description = "Join us for carols outside.",
-                    Status = "confirmed",
-                    PublicVisible = true
-                },
-                new ApiResponse
-                {
-                    Id = 1032,
-                    Identifier = "jpbuldgq",
-                    Sequence = null,
-                    Name = "Christmas Eve Service",
-                    DatetimeStart = new DateTime(2026, 12, 24, 20, 0, 0),
-                    DatetimeEnd = new DateTime(2026, 12, 24, 21, 0, 0),
-                    Description = "Our Christmas Eve service.",
-                    Status = "confirmed",
-                    PublicVisible = true
-                }
-            });
+            string json = TwoUniqueJsonEntriesWithNoSequenceSet();
 
-            var httpClient = new HttpClient(
-                new FakeHttpMessageHandler(HttpStatusCode.OK, json))
+            using var fakeHandler = new FakeHttpMessageHandler(HttpStatusCode.OK, json);
+
+            using var httpClient = new HttpClient(fakeHandler)
             {
                 BaseAddress = new Uri("http://localhost/")
             };
@@ -482,10 +440,63 @@ namespace Churchee.Module.ChurchSuite.Tests.Jobs
                 e.Content == "Our Christmas Eve service.");
         }
 
+        private static string TwoUniqueJsonEntriesWithNoSequenceSet()
+        {
+            return JsonSerializer.Serialize(new List<ApiResponse>
+            {
+                new() {
+                    Id = 1034,
+                    Identifier = "xjiggo3l",
+                    Sequence = null,
+                    Name = "Carols in the Car Park",
+                    DatetimeStart = new DateTime(2026, 12, 20, 16, 0, 0, DateTimeKind.Unspecified),
+                    DatetimeEnd = new DateTime(2026, 12, 20, 17, 0, 0, DateTimeKind.Unspecified),
+                    Description = "Join us for carols outside.",
+                    Status = "confirmed",
+                    PublicVisible = true
+                },
+                new() {
+                    Id = 1032,
+                    Identifier = "jpbuldgq",
+                    Sequence = null,
+                    Name = "Christmas Eve Service",
+                    DatetimeStart = new DateTime(2026, 12, 24, 20, 0, 0, DateTimeKind.Unspecified),
+                    DatetimeEnd = new DateTime(2026, 12, 24, 21, 0, 0, DateTimeKind.Unspecified),
+                    Description = "Our Christmas Eve service.",
+                    Status = "confirmed",
+                    PublicVisible = true
+                }
+            });
+        }
 
-
+        private static string TwoJsonEntriesWithSameSequenceId()
+        {
+            return JsonSerializer.Serialize(new List<ApiResponse>
+            {
+                new() {
+                    Id = 1,
+                    Identifier = "occurrence-one",
+                    Sequence = 982,
+                    Name = "Stay and Play",
+                    DatetimeStart = new DateTime(2026, 12, 14, 15, 30, 0, DateTimeKind.Unspecified),
+                    DatetimeEnd = new DateTime(2026, 12, 14, 16, 30, 0, DateTimeKind.Unspecified),
+                    Description = "First occurrence description.",
+                    Status = "confirmed",
+                    PublicVisible = true
+                },
+                new() {
+                    Id = 2,
+                    Identifier = "occurrence-two",
+                    Sequence = 982,
+                    Name = "Stay and Play",
+                    DatetimeStart = new DateTime(2026, 12, 21, 15, 30, 0, DateTimeKind.Unspecified),
+                    DatetimeEnd = new DateTime(2026, 12, 21, 16, 30, 0, DateTimeKind.Unspecified),
+                    Description = "Second occurrence description.",
+                    Status = "confirmed",
+                    PublicVisible = true
+                }
+            });
+        }
     }
-
-
 }
 
