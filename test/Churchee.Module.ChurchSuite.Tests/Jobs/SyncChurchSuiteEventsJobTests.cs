@@ -3,6 +3,7 @@ using Churchee.Common.Abstractions.Storage;
 using Churchee.Common.Abstractions.Utilities;
 using Churchee.Common.Storage;
 using Churchee.Module.ChurchSuite.API;
+using Churchee.Module.ChurchSuite.Events.Helpers;
 using Churchee.Module.ChurchSuite.Events.Specifications;
 using Churchee.Module.ChurchSuite.Jobs;
 using Churchee.Module.Events.Entities;
@@ -44,6 +45,7 @@ namespace Churchee.Module.ChurchSuite.Tests.Jobs
             _dataStore.Setup(x => x.GetRepository<Page>()).Returns(pageRepoMock.Object);
             _dataStore.Setup(x => x.GetRepository<EventDate>()).Returns(eventDateRepoMock.Object);
             _settingStore.Setup(x => x.GetSettingValue(It.IsAny<Guid>(), tenantId)).ReturnsAsync("page-id");
+            _settingStore.Setup(x => x.GetSettingValue(Guid.Parse(SettingKeys.ChurchSuiteEventsUrl), tenantId)).ReturnsAsync("https://localhost");
             _logger.Setup(s => s.IsEnabled(LogLevel.Error)).Returns(true);
 
         }
