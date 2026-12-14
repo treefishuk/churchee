@@ -14,11 +14,12 @@ using Churchee.Module.Site.Entities;
 using Churchee.Module.Site.Helpers;
 using Churchee.Module.Site.Specifications;
 using Microsoft.Extensions.Logging;
+using System.Globalization;
 using System.Text.Json;
 
 namespace Churchee.Module.ChurchSuite.Jobs
 {
-    public partial class SyncChurchSuiteEventsJob : IJob
+    public class SyncChurchSuiteEventsJob : IJob
     {
         private readonly IHttpClientFactory _clientFactory;
         private readonly ISettingStore _settingStore;
@@ -77,8 +78,7 @@ namespace Churchee.Module.ChurchSuite.Jobs
         {
             foreach (var item in grouped)
             {
-
-                string sourceId = (item.Key.Sequence ?? 0).ToString();
+                string sourceId = item.Key.SourceId;
 
                 var dbEvent = await repo.FirstOrDefaultAsync(new GetEventByChurchSuiteSequenceSpecification(sourceId, applicationTenantId), cancellationToken);
 
@@ -102,7 +102,7 @@ namespace Churchee.Module.ChurchSuite.Jobs
                 return;
             }
 
-            dbEvent.UpdateInformation(item.Key.Name ?? dbEvent.Title, dbEvent.Description, item.Key.Description ?? dbEvent.Description, item.Key.Featured);
+            dbEvent.UpdateInformation(item.Key.Name ?? dbEvent.Title, item.Key.Description ?? dbEvent.Description, item.Key.Description ?? dbEvent.Content, item.Key.Featured);
 
             dbEvent.UpdateLocation(item.Key.LocationName ?? dbEvent.LocationName, null, item.Key.LocationAddress ?? dbEvent.Street, string.Empty, string.Empty, item.Key.LocationLatitude, item.Key.LocationLongitude);
 
@@ -113,7 +113,7 @@ namespace Churchee.Module.ChurchSuite.Jobs
                 await ConvertImageToLocalImage(dbEvent, imageUrl, applicationTenantId, cancellationToken);
             }
 
-            var churchSuiteDates = item.Select(s => new { Start = s.DatetimeStart, End = s.DatetimeEnd, BookingUrl = s.SignupOptions?.SignupEnabled == "1" ? s.SignupOptions?.Tickets?.Url : null }).ToList();
+            var churchSuiteDates = item.Select(s => new { Start = s.DatetimeStart, End = s.DatetimeEnd, BookingUrl = string.Equals(s.SignupOptions?.SignupEnabled, "1", StringComparison.Ordinal) ? s.SignupOptions?.Tickets?.Url : null }).ToList();
 
             var datesToAdd = churchSuiteDates.Where(ed => !dbEvent.EventDates.Any(a => a.Start.Value.Date == ed.Start.Date)).ToList();
 
@@ -142,7 +142,7 @@ namespace Churchee.Module.ChurchSuite.Jobs
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to update event {Event}", item.Key.Sequence);
+                throw new InvalidOperationException($"Failed to update event {item.Key.Sequence}.", ex);
             }
 
         }
@@ -171,7 +171,7 @@ namespace Churchee.Module.ChurchSuite.Jobs
 
             foreach (var date in item)
             {
-                newEvent.AddDate(Guid.NewGuid(), date.DatetimeStart, date.DatetimeEnd, date.SignupOptions?.SignupEnabled == "1" ? date.SignupOptions?.Tickets?.Url : null);
+                newEvent.AddDate(Guid.NewGuid(), date.DatetimeStart, date.DatetimeEnd, string.Equals(date.SignupOptions?.SignupEnabled, "1", StringComparison.Ordinal) ? date.SignupOptions?.Tickets?.Url : null);
             }
 
             await ConvertImageToLocalImage(newEvent, newEvent.ImageUrl, applicationTenantId, cancellationToken);
@@ -186,7 +186,7 @@ namespace Churchee.Module.ChurchSuite.Jobs
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to create event {Event}", item.Key.Sequence);
+                throw new InvalidOperationException($"Failed to create event {item.Key.SourceId}.", ex);
             }
 
         }
@@ -200,10 +200,13 @@ namespace Churchee.Module.ChurchSuite.Jobs
                 return [];
             }
 
-            var activeEvents = result.Where(x => x.Status == "confirmed");
+            var activeEvents = result.Where(x => string.Equals(x.Status, "confirmed", StringComparison.OrdinalIgnoreCase));
 
             var grouped = activeEvents.GroupBy(x => new Grouping
             {
+                SourceId = x.Sequence?.ToString(CultureInfo.InvariantCulture)
+                    ?? x.Identifier
+                    ?? x.Id.ToString(CultureInfo.InvariantCulture),
                 Sequence = x.Sequence,
                 Name = x.Name,
                 Description = x.Description,
@@ -230,7 +233,7 @@ namespace Churchee.Module.ChurchSuite.Jobs
 
             try
             {
-                responseMessage = await client.GetAsync(churchSuiteUri, CancellationToken.None);
+                responseMessage = await client.GetAsync(new Uri(churchSuiteUri), CancellationToken.None);
 
                 responseMessage.EnsureSuccessStatusCode();
             }
@@ -257,7 +260,9 @@ namespace Churchee.Module.ChurchSuite.Jobs
 
             try
             {
-                responseMessage = await _clientFactory.CreateClient().GetAsync(churchSuiteImageUrl, cancellationToken);
+                using var client = _clientFactory.CreateClient();
+
+                responseMessage = await client.GetAsync(new Uri(churchSuiteImageUrl), cancellationToken);
 
                 responseMessage.EnsureSuccessStatusCode();
             }
@@ -272,7 +277,7 @@ namespace Churchee.Module.ChurchSuite.Jobs
 
             string hash = await Hasher.HashFirst64KbAsync(tempFileStream, cancellationToken);
 
-            if (churchSuiteEvent.ImageCheckHash == hash)
+            if (string.Equals(churchSuiteEvent.ImageCheckHash, hash, StringComparison.Ordinal))
             {
                 return;
             }
@@ -293,10 +298,7 @@ namespace Churchee.Module.ChurchSuite.Jobs
             }
             catch (Exception ex)
             {
-                if (_logger.IsEnabled(LogLevel.Error))
-                {
-                    _logger.LogError(ex, "Error processing churchSuite Event image for event {EventId}", churchSuiteEvent.Id);
-                }
+                throw new InvalidOperationException($"Error processing churchSuite Event image for event {churchSuiteEvent.Id}", ex);
             }
         }
     }

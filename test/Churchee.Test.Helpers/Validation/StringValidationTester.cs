@@ -33,5 +33,15 @@ namespace Churchee.Test.Helpers.Validation
         {
             Assert.Contains(str, _instance);
         }
+
+        public void StartWith(string str)
+        {
+            Assert.StartsWith(str, _instance);
+        }
+
+        public void EndWith(string str)
+        {
+            Assert.EndsWith(str, _instance);
+        }
     }
 }
