@@ -335,6 +335,151 @@ namespace Churchee.Module.ChurchSuite.Tests.Jobs
                 Times.Once);
         }
 
+        [Fact]
+        public async Task ExecuteAsync_Groups_All_Occurrences_With_The_Same_Sequence()
+        {
+            // Arrange
+            var createdEvents = new List<Event>();
+
+            eventRepoMock
+                .Setup(r => r.Create(It.IsAny<Event>()))
+                .Callback<Event>(createdEvents.Add);
+
+            string json = JsonSerializer.Serialize(new List<ApiResponse>
+            {
+                new ApiResponse
+                {
+                    Id = 1,
+                    Identifier = "occurrence-one",
+                    Sequence = 982,
+                    Name = "Stay and Play",
+                    DatetimeStart = new DateTime(2026, 12, 14, 15, 30, 0),
+                    DatetimeEnd = new DateTime(2026, 12, 14, 16, 30, 0),
+                    Description = "First occurrence description.",
+                    Status = "confirmed",
+                    PublicVisible = true
+                },
+                new ApiResponse
+                {
+                    Id = 2,
+                    Identifier = "occurrence-two",
+                    Sequence = 982,
+                    Name = "Stay and Play",
+                    DatetimeStart = new DateTime(2026, 12, 21, 15, 30, 0),
+                    DatetimeEnd = new DateTime(2026, 12, 21, 16, 30, 0),
+                    Description = "Second occurrence description.",
+                    Status = "confirmed",
+                    PublicVisible = true
+                }
+            });
+
+            var httpClient = new HttpClient(
+                new FakeHttpMessageHandler(HttpStatusCode.OK, json))
+            {
+                BaseAddress = new Uri("http://localhost/")
+            };
+
+            _httpClientFactory
+                .Setup(f => f.CreateClient(string.Empty))
+                .Returns(httpClient);
+
+            var cut = new SyncChurchSuiteEventsJob(
+                _httpClientFactory.Object,
+                _settingStore.Object,
+                _dataStore.Object,
+                _blobStore.Object,
+                _jobService.Object,
+                _imageProcessor.Object,
+                _logger.Object);
+
+            // Act
+            await cut.ExecuteAsync(tenantId, CancellationToken.None);
+
+            // Assert
+            createdEvents.Count.Should().Be(1);
+
+            var createdEvent = createdEvents.Single();
+
+            createdEvent.SourceId.Should().Be("982");
+            createdEvent.Title.Should().Be("Stay and Play");
+            createdEvent.Content.Should().Be("First occurrence description.");
+            createdEvent.EventDates.Should().HaveCount(2);
+        }
+
+        [Fact]
+        public async Task ExecuteAsync_Creates_SeparateEvents_When_Sequence_Is_Null()
+        {
+            // Arrange
+            var createdEvents = new List<Event>();
+
+            eventRepoMock
+                .Setup(r => r.Create(It.IsAny<Event>()))
+                .Callback<Event>(createdEvents.Add);
+
+            string json = JsonSerializer.Serialize(new List<ApiResponse>
+            {
+                new ApiResponse
+                {
+                    Id = 1034,
+                    Identifier = "xjiggo3l",
+                    Sequence = null,
+                    Name = "Carols in the Car Park",
+                    DatetimeStart = new DateTime(2026, 12, 20, 16, 0, 0),
+                    DatetimeEnd = new DateTime(2026, 12, 20, 17, 0, 0),
+                    Description = "Join us for carols outside.",
+                    Status = "confirmed",
+                    PublicVisible = true
+                },
+                new ApiResponse
+                {
+                    Id = 1032,
+                    Identifier = "jpbuldgq",
+                    Sequence = null,
+                    Name = "Christmas Eve Service",
+                    DatetimeStart = new DateTime(2026, 12, 24, 20, 0, 0),
+                    DatetimeEnd = new DateTime(2026, 12, 24, 21, 0, 0),
+                    Description = "Our Christmas Eve service.",
+                    Status = "confirmed",
+                    PublicVisible = true
+                }
+            });
+
+            var httpClient = new HttpClient(
+                new FakeHttpMessageHandler(HttpStatusCode.OK, json))
+            {
+                BaseAddress = new Uri("http://localhost/")
+            };
+
+            _httpClientFactory
+                .Setup(f => f.CreateClient(string.Empty))
+                .Returns(httpClient);
+
+            var cut = new SyncChurchSuiteEventsJob(
+                _httpClientFactory.Object,
+                _settingStore.Object,
+                _dataStore.Object,
+                _blobStore.Object,
+                _jobService.Object,
+                _imageProcessor.Object,
+                _logger.Object);
+
+            // Act
+            await cut.ExecuteAsync(tenantId, CancellationToken.None);
+
+            // Assert
+            createdEvents.Should().HaveCount(2);
+
+            createdEvents.Should().ContainSingle(e =>
+                e.SourceId == "xjiggo3l" &&
+                e.Title == "Carols in the Car Park" &&
+                e.Content == "Join us for carols outside.");
+
+            createdEvents.Should().ContainSingle(e =>
+                e.SourceId == "jpbuldgq" &&
+                e.Title == "Christmas Eve Service" &&
+                e.Content == "Our Christmas Eve service.");
+        }
+
 
 
     }

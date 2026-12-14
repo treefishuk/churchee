@@ -77,8 +77,7 @@ namespace Churchee.Module.ChurchSuite.Jobs
         {
             foreach (var item in grouped)
             {
-
-                string sourceId = (item.Key.Sequence ?? 0).ToString();
+                string sourceId = item.Key.SourceId;
 
                 var dbEvent = await repo.FirstOrDefaultAsync(new GetEventByChurchSuiteSequenceSpecification(sourceId, applicationTenantId), cancellationToken);
 
@@ -102,7 +101,7 @@ namespace Churchee.Module.ChurchSuite.Jobs
                 return;
             }
 
-            dbEvent.UpdateInformation(item.Key.Name ?? dbEvent.Title, dbEvent.Description, item.Key.Description ?? dbEvent.Description, item.Key.Featured);
+            dbEvent.UpdateInformation(item.Key.Name ?? dbEvent.Title, dbEvent.Description, item.Key.Description ?? dbEvent.Content, item.Key.Featured);
 
             dbEvent.UpdateLocation(item.Key.LocationName ?? dbEvent.LocationName, null, item.Key.LocationAddress ?? dbEvent.Street, string.Empty, string.Empty, item.Key.LocationLatitude, item.Key.LocationLongitude);
 
@@ -204,6 +203,9 @@ namespace Churchee.Module.ChurchSuite.Jobs
 
             var grouped = activeEvents.GroupBy(x => new Grouping
             {
+                SourceId = x.Sequence?.ToString()
+                    ?? x.Identifier
+                    ?? x.Id.ToString(),
                 Sequence = x.Sequence,
                 Name = x.Name,
                 Description = x.Description,
