@@ -7,6 +7,7 @@ using Churchee.Module.ChurchSuite.Events.Helpers;
 using Churchee.Module.ChurchSuite.Events.Specifications;
 using Churchee.Module.ChurchSuite.Jobs;
 using Churchee.Module.Events.Entities;
+using Churchee.Module.Events.Specifications;
 using Churchee.Module.Site.Entities;
 using Churchee.Test.Helpers;
 using Churchee.Test.Helpers.Validation;
@@ -429,6 +430,49 @@ namespace Churchee.Module.ChurchSuite.Tests.Jobs
         }
 
         [Fact]
+        public async Task ExecuteAsync_UsesExistingEventListingPageAsParent()
+        {
+            var parentPage = new Page(
+                tenantId,
+                "Events",
+                "/calendar",
+                "Events listing",
+                Guid.NewGuid(),
+                null,
+                false);
+            var createdEvents = new List<Event>();
+
+            pageRepoMock
+                .Setup(r => r.FirstOrDefaultAsync(It.IsAny<EventListingPageSpecification>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(parentPage);
+            eventRepoMock
+                .Setup(r => r.Create(It.IsAny<Event>()))
+                .Callback<Event>(createdEvents.Add);
+
+            string json = JsonSerializer.Serialize(new List<ApiResponse>
+            {
+                new()
+                {
+                    Id = 1,
+                    Sequence = 123,
+                    Name = "Event",
+                    Status = "confirmed",
+                    DatetimeStart = DateTime.UtcNow,
+                    DatetimeEnd = DateTime.UtcNow.AddHours(1)
+                }
+            });
+            using var fakeHandler = new FakeHttpMessageHandler(HttpStatusCode.OK, json);
+            using var httpClient = new HttpClient(fakeHandler);
+            _httpClientFactory.Setup(f => f.CreateClient(string.Empty)).Returns(httpClient);
+
+            await CreateJob().ExecuteAsync(tenantId, CancellationToken.None);
+
+            var createdEvent = createdEvents.Single();
+            createdEvent.ParentId.Should().Be(parentPage.Id);
+            createdEvent.Url.Should().Be("/calendar/event");
+        }
+
+        [Fact]
         public async Task ExecuteAsync_DoesNotUpdateEventForAnotherTenant()
         {
             var existingEvent = new Event.Builder()
@@ -583,6 +627,38 @@ namespace Churchee.Module.ChurchSuite.Tests.Jobs
             _blobStore.Verify(b => b.SaveAsync(tenantId, "/img/events/event.webp", It.IsAny<Stream>(), true, It.IsAny<CancellationToken>()), Times.Once);
             createdEvents.Single().ImageUrl.Should().Be("/img/events/event.webp");
             string.IsNullOrEmpty(createdEvents.Single().ImageCheckHash).Should().BeFalse();
+        }
+
+        [Fact]
+        public async Task ExecuteAsync_WrapsImageProcessingFailure()
+        {
+            _imageProcessor
+                .Setup(p => p.ConvertToWebP(It.IsAny<Stream>(), It.IsAny<CancellationToken>()))
+                .ThrowsAsync(new Exception("conversion failed"));
+
+            string json = JsonSerializer.Serialize(new List<ApiResponse>
+            {
+                new()
+                {
+                    Id = 1,
+                    Sequence = 123,
+                    Name = "Event",
+                    Status = "confirmed",
+                    DatetimeStart = DateTime.UtcNow,
+                    DatetimeEnd = DateTime.UtcNow.AddHours(1),
+                    Images = new Images { Large = new Image { Url = "http://localhost/image.jpg" } }
+                }
+            });
+            using var fakeHandler = new FakeHttpMessageHandler(
+                new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(json) },
+                new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent([4, 5, 6]) });
+            using var httpClient = new HttpClient(fakeHandler);
+            _httpClientFactory.Setup(f => f.CreateClient(string.Empty)).Returns(httpClient);
+
+            var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => CreateJob().ExecuteAsync(tenantId, CancellationToken.None));
+
+            exception.Message.Should().Contain("Error processing churchSuite Event image");
+            exception.InnerException.Should().NotBeNull();
         }
 
         private SyncChurchSuiteEventsJob CreateJob()
