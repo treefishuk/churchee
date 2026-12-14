@@ -1,0 +1,6 @@
+<Project>
+    <PropertyGroup>
+    	<LangVersion>Latest</LangVersion>
+    	<NoWarn>1701;1702;CA2201</NoWarn>
+    </PropertyGroup>
+</Project>

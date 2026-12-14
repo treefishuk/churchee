@@ -389,6 +389,207 @@ namespace Churchee.Module.ChurchSuite.Tests.Jobs
             createdEvent.EventDates.Should().HaveCount(2);
         }
 
+        [Fact]
+        public async Task GetFeedResult_ReturnsEmpty_WhenResponseContentIsEmpty()
+        {
+            using var fakeHandler = new FakeHttpMessageHandler(HttpStatusCode.OK, string.Empty);
+            using var httpClient = new HttpClient(fakeHandler);
+            _httpClientFactory.Setup(f => f.CreateClient(string.Empty)).Returns(httpClient);
+
+            var cut = CreateJob();
+
+            var result = await cut.GetFeedResult(tenantId);
+
+            result.Should().BeEmpty();
+        }
+
+        [Fact]
+        public async Task GetGroupedData_IgnoresUnconfirmedEvents()
+        {
+            string json = JsonSerializer.Serialize(new List<ApiResponse>
+            {
+                new()
+                {
+                    Id = 1,
+                    Sequence = 1,
+                    Name = "Draft event",
+                    Status = "draft",
+                    DatetimeStart = DateTime.UtcNow,
+                    DatetimeEnd = DateTime.UtcNow.AddHours(1)
+                }
+            });
+
+            using var fakeHandler = new FakeHttpMessageHandler(HttpStatusCode.OK, json);
+            using var httpClient = new HttpClient(fakeHandler);
+            _httpClientFactory.Setup(f => f.CreateClient(string.Empty)).Returns(httpClient);
+
+            var result = await CreateJob().GetGroupedData(tenantId);
+
+            result.Should().BeEmpty();
+        }
+
+        [Fact]
+        public async Task ExecuteAsync_DoesNotUpdateEventForAnotherTenant()
+        {
+            var existingEvent = new Event.Builder()
+                .SetApplicationTenantId(Guid.NewGuid())
+                .SetSourceId("123")
+                .SetTitle("Existing")
+                .Build();
+            eventRepoMock.Setup(r => r.FirstOrDefaultAsync(It.IsAny<GetEventByChurchSuiteSequenceSpecification>(), It.IsAny<CancellationToken>())).ReturnsAsync(existingEvent);
+
+            using var fakeHandler = new FakeHttpMessageHandler(HttpStatusCode.OK, JsonSerializer.Serialize(new List<ApiResponse>
+            {
+                new()
+                {
+                    Id = 1,
+                    Sequence = 123,
+                    Name = "Updated",
+                    Status = "confirmed",
+                    DatetimeStart = DateTime.UtcNow,
+                    DatetimeEnd = DateTime.UtcNow.AddHours(1)
+                }
+            }));
+            using var httpClient = new HttpClient(fakeHandler);
+            _httpClientFactory.Setup(f => f.CreateClient(string.Empty)).Returns(httpClient);
+
+            await CreateJob().ExecuteAsync(tenantId, CancellationToken.None);
+
+            existingEvent.Title.Should().Be("Existing");
+            _dataStore.Verify(s => s.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task ExecuteAsync_UpdatesDates_WhenOccurrenceChanges()
+        {
+            var oldStart = new DateTime(2026, 1, 1, 10, 0, 0, DateTimeKind.Utc);
+            var newStart = new DateTime(2026, 1, 2, 10, 0, 0, DateTimeKind.Utc);
+            var existingEvent = new Event.Builder()
+                .SetApplicationTenantId(tenantId)
+                .SetSourceId("123")
+                .SetTitle("Existing")
+                .SetDates(oldStart, oldStart.AddHours(1))
+                .Build();
+            eventRepoMock.Setup(r => r.FirstOrDefaultAsync(It.IsAny<GetEventByChurchSuiteSequenceSpecification>(), It.IsAny<CancellationToken>())).ReturnsAsync(existingEvent);
+
+            using var fakeHandler = new FakeHttpMessageHandler(HttpStatusCode.OK, JsonSerializer.Serialize(new List<ApiResponse>
+            {
+                new()
+                {
+                    Id = 1,
+                    Sequence = 123,
+                    Name = "Updated",
+                    Status = "confirmed",
+                    DatetimeStart = newStart,
+                    DatetimeEnd = newStart.AddHours(1)
+                }
+            }));
+            using var httpClient = new HttpClient(fakeHandler);
+            _httpClientFactory.Setup(f => f.CreateClient(string.Empty)).Returns(httpClient);
+
+            await CreateJob().ExecuteAsync(tenantId, CancellationToken.None);
+
+            existingEvent.EventDates.Should().ContainSingle(d => d.Start == newStart);
+            existingEvent.EventDates.Should().NotContain(d => d.Start == oldStart);
+        }
+
+        [Fact]
+        public async Task ExecuteAsync_WrapsUpdateSaveFailure()
+        {
+            var existingEvent = new Event.Builder()
+                .SetApplicationTenantId(tenantId)
+                .SetSourceId("123")
+                .SetTitle("Existing")
+                .SetDates(DateTime.UtcNow, DateTime.UtcNow.AddHours(1))
+                .Build();
+            eventRepoMock.Setup(r => r.FirstOrDefaultAsync(It.IsAny<GetEventByChurchSuiteSequenceSpecification>(), It.IsAny<CancellationToken>())).ReturnsAsync(existingEvent);
+            _dataStore.Setup(s => s.SaveChangesAsync(It.IsAny<CancellationToken>())).ThrowsAsync(new Exception("save failed"));
+
+            using var fakeHandler = new FakeHttpMessageHandler(HttpStatusCode.OK, JsonSerializer.Serialize(new List<ApiResponse>
+            {
+                new()
+                {
+                    Id = 1,
+                    Sequence = 123,
+                    Name = "Updated",
+                    Status = "confirmed",
+                    DatetimeStart = DateTime.UtcNow.AddDays(1),
+                    DatetimeEnd = DateTime.UtcNow.AddDays(1).AddHours(1)
+                }
+            }));
+            using var httpClient = new HttpClient(fakeHandler);
+            _httpClientFactory.Setup(f => f.CreateClient(string.Empty)).Returns(httpClient);
+
+            var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => CreateJob().ExecuteAsync(tenantId, CancellationToken.None));
+
+            exception.Message.Should().Contain("Failed to update event 123");
+            exception.InnerException.Should().NotBeNull();
+        }
+
+        [Fact]
+        public async Task ExecuteAsync_WrapsCreateSaveFailure()
+        {
+            _dataStore.Setup(s => s.SaveChangesAsync(It.IsAny<CancellationToken>())).ThrowsAsync(new Exception("save failed"));
+            using var fakeHandler = new FakeHttpMessageHandler(HttpStatusCode.OK, JsonSerializer.Serialize(new List<ApiResponse>
+            {
+                new()
+                {
+                    Id = 1,
+                    Sequence = 123,
+                    Name = "Event",
+                    Status = "confirmed",
+                    DatetimeStart = DateTime.UtcNow,
+                    DatetimeEnd = DateTime.UtcNow.AddHours(1)
+                }
+            }));
+            using var httpClient = new HttpClient(fakeHandler);
+            _httpClientFactory.Setup(f => f.CreateClient(string.Empty)).Returns(httpClient);
+
+            var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => CreateJob().ExecuteAsync(tenantId, CancellationToken.None));
+
+            exception.Message.Should().Contain("Failed to create event 123");
+            exception.InnerException.Should().NotBeNull();
+        }
+
+        [Fact]
+        public async Task ExecuteAsync_ProcessesAndStoresSuccessfulImage()
+        {
+            var createdEvents = new List<Event>();
+            eventRepoMock.Setup(r => r.Create(It.IsAny<Event>())).Callback<Event>(createdEvents.Add);
+            _imageProcessor.Setup(p => p.ConvertToWebP(It.IsAny<Stream>(), It.IsAny<CancellationToken>())).ReturnsAsync(new MemoryStream([1, 2, 3]));
+            _blobStore.Setup(b => b.SaveAsync(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<Stream>(), true, It.IsAny<CancellationToken>())).ReturnsAsync("/img/events/event.webp");
+
+            string json = JsonSerializer.Serialize(new List<ApiResponse>
+            {
+                new()
+                {
+                    Id = 1,
+                    Sequence = 123,
+                    Name = "Event",
+                    Status = "confirmed",
+                    DatetimeStart = DateTime.UtcNow,
+                    DatetimeEnd = DateTime.UtcNow.AddHours(1),
+                    Images = new Images { Large = new Image { Url = "http://localhost/image.jpg" } }
+                }
+            });
+            using var fakeHandler = new FakeHttpMessageHandler(
+                new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(json) },
+                new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent([4, 5, 6]) });
+            using var httpClient = new HttpClient(fakeHandler);
+            _httpClientFactory.Setup(f => f.CreateClient(string.Empty)).Returns(httpClient);
+
+            await CreateJob().ExecuteAsync(tenantId, CancellationToken.None);
+
+            _blobStore.Verify(b => b.SaveAsync(tenantId, "/img/events/event.webp", It.IsAny<Stream>(), true, It.IsAny<CancellationToken>()), Times.Once);
+            createdEvents.Single().ImageUrl.Should().Be("/img/events/event.webp");
+            string.IsNullOrEmpty(createdEvents.Single().ImageCheckHash).Should().BeFalse();
+        }
+
+        private SyncChurchSuiteEventsJob CreateJob()
+        {
+            return new SyncChurchSuiteEventsJob(_httpClientFactory.Object, _settingStore.Object, _dataStore.Object, _blobStore.Object, _jobService.Object, _imageProcessor.Object, _logger.Object);
+        }
+
 
 
         [Fact]

@@ -21,6 +21,11 @@ namespace Churchee.Test.Helpers.Validation
             Assert.Single(_instance, predicate);
         }
 
+        public void NotContain(Predicate<T> predicate)
+        {
+            Assert.DoesNotContain(_instance, predicate);
+        }
+
         public void NotBeNull()
         {
             Assert.NotNull(_instance);
