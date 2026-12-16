@@ -5,7 +5,7 @@ updates:
     schedule:
       interval: "weekly"
       day: "wednesday"
-      time: "06:00"
+      time: "12:00"
       timezone: "Europe/London"
 
     groups:
@@ -14,6 +14,13 @@ updates:
           - "*"
 
     ignore:
+      # Only allow patch updates
+      - dependency-name: "*"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
+
+      # Keep BlazorMonaco pinned as the later versions are buggy
       - dependency-name: "BlazorMonaco"
         versions:
           - ">= 3.3.0"
