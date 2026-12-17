@@ -1,11 +1,14 @@
 version: 2
+
 updates:
+  # Source projects
   - package-ecosystem: "nuget"
-    directory: "/"
+    directory: "/src"
+
     schedule:
       interval: "weekly"
       day: "wednesday"
-      time: "12:00"
+      time: "06:00"
       timezone: "Europe/London"
 
     groups:
@@ -14,13 +17,34 @@ updates:
           - "*"
 
     ignore:
-      # Only allow patch updates
-      - dependency-name: "*"
-        update-types:
-          - "version-update:semver-major"
-          - "version-update:semver-minor"
-
-      # Keep BlazorMonaco pinned as the later versions are buggy
       - dependency-name: "BlazorMonaco"
         versions:
           - ">= 3.3.0"
+
+      - dependency-name: "*"
+        update-types:
+          - "version-update:semver-major"
+
+  # Test projects
+  - package-ecosystem: "nuget"
+    directory: "/tests"
+
+    schedule:
+      interval: "weekly"
+      day: "wednesday"
+      time: "06:00"
+      timezone: "Europe/London"
+
+    groups:
+      all-dependencies:
+        patterns:
+          - "*"
+
+    ignore:
+      - dependency-name: "BlazorMonaco"
+        versions:
+          - ">= 3.3.0"
+
+      - dependency-name: "*"
+        update-types:
+          - "version-update:semver-major"
