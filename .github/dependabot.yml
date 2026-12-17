@@ -20,6 +20,7 @@ updates:
       - dependency-name: "BlazorMonaco"
         versions:
           - ">= 3.3.0"
+
       - dependency-name: "*"
         update-types:
           - "version-update:semver-major"
@@ -43,6 +44,7 @@ updates:
       - dependency-name: "BlazorMonaco"
         versions:
           - ">= 3.3.0"
+
       - dependency-name: "*"
         update-types:
-          - "version-update:semver-major" 
+          - "version-update:semver-major"
