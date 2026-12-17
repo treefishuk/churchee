@@ -1,8 +1,9 @@
 version: 2
 
 updates:
+  # Source projects
   - package-ecosystem: "nuget"
-    directory: "/"
+    directory: "/src"
 
     schedule:
       interval: "weekly"
@@ -11,23 +12,27 @@ updates:
       timezone: "Europe/London"
 
     groups:
-      microsoft-aspnet:
+      all-dependencies:
         patterns:
-          - "Microsoft.AspNetCore.*"
-          - "Microsoft.Extensions.*"
+          - "*"
 
-      microsoft-efcore:
-        patterns:
-          - "Microsoft.EntityFrameworkCore*"
-          - "Microsoft.Data.SqlClient"
+    ignore:
+      - dependency-name: "BlazorMonaco"
+        versions:
+          - ">= 3.3.0"
 
-      microsoft-other:
-        patterns:
-          - "Microsoft.*"
-          - "System.*"
-          - "Azure.*"
+  # Test projects
+  - package-ecosystem: "nuget"
+    directory: "/tests"
 
-      third-party:
+    schedule:
+      interval: "weekly"
+      day: "wednesday"
+      time: "06:00"
+      timezone: "Europe/London"
+
+    groups:
+      all-dependencies:
         patterns:
           - "*"
 
