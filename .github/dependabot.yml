@@ -20,6 +20,9 @@ updates:
       - dependency-name: "BlazorMonaco"
         versions:
           - ">= 3.3.0"
+      - dependency-name: "*"
+        update-types:
+          - "version-update:semver-major"
 
   # Test projects
   - package-ecosystem: "nuget"
@@ -40,3 +43,6 @@ updates:
       - dependency-name: "BlazorMonaco"
         versions:
           - ">= 3.3.0"
+      - dependency-name: "*"
+        update-types:
+          - "version-update:semver-major" 
