@@ -1,7 +1,9 @@
 version: 2
+
 updates:
   - package-ecosystem: "nuget"
     directory: "/"
+
     schedule:
       interval: "weekly"
       day: "wednesday"
@@ -9,7 +11,23 @@ updates:
       timezone: "Europe/London"
 
     groups:
-      all-dependencies:
+      microsoft-aspnet:
+        patterns:
+          - "Microsoft.AspNetCore.*"
+          - "Microsoft.Extensions.*"
+
+      microsoft-efcore:
+        patterns:
+          - "Microsoft.EntityFrameworkCore*"
+          - "Microsoft.Data.SqlClient"
+
+      microsoft-other:
+        patterns:
+          - "Microsoft.*"
+          - "System.*"
+          - "Azure.*"
+
+      third-party:
         patterns:
           - "*"
 
