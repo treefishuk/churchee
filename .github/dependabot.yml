@@ -3,7 +3,8 @@ version: 2
 updates:
   # Source projects
   - package-ecosystem: "nuget"
-    directories: "/src/*"
+    directories:
+      - "/src/*"
 
     schedule:
       interval: "weekly"
@@ -27,7 +28,8 @@ updates:
 
   # Test projects
   - package-ecosystem: "nuget"
-    directories: "/tests/*"
+    directories: 
+      - "/tests/*"
 
     schedule:
       interval: "weekly"
