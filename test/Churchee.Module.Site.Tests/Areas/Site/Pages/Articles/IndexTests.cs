@@ -51,9 +51,12 @@ namespace Churchee.Module.Site.Tests.Areas.Site.Pages.Articles
             cut.FindAll(".delete-row")[0].Click();
 
             // Assert
-            NotificationService.Notifications.Count.Should().Be(1);
-            NotificationService.Notifications[0].Summary.Should().Be("Article Deleted");
-            NotificationService.Notifications[0].Severity.Should().Be(NotificationSeverity.Success);
+            cut.WaitForAssertion(() =>
+            {
+                NotificationService.Notifications.Count.Should().Be(1);
+                NotificationService.Notifications[0].Summary.Should().Be("Article Deleted");
+                NotificationService.Notifications[0].Severity.Should().Be(NotificationSeverity.Success);
+            });
         }
 
         [Fact]
