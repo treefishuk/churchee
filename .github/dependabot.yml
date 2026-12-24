@@ -1,10 +1,8 @@
 version: 2
 
 updates:
-  # Source projects
   - package-ecosystem: "nuget"
-    directories:
-      - "/src/*"
+    directory: "/"
 
     schedule:
       interval: "weekly"
@@ -13,34 +11,43 @@ updates:
       timezone: "Europe/London"
 
     groups:
-      all-dependencies:
+      microsoft:
         patterns:
-          - "*"
-
-    ignore:
-      - dependency-name: "BlazorMonaco"
-        versions:
-          - ">= 3.3.0"
-
-      - dependency-name: "*"
+          - "System.*"
+          - "Microsoft.Extensions.*"
         update-types:
-          - "version-update:semver-major"
+          - "minor"
+          - "patch"
 
-  # Test projects
-  - package-ecosystem: "nuget"
-    directories: 
-      - "/tests/*"
+      aspnetcore:
+        patterns:
+          - "Microsoft.AspNetCore.*"
+        update-types:
+          - "minor"
+          - "patch"
 
-    schedule:
-      interval: "weekly"
-      day: "wednesday"
-      time: "06:00"
-      timezone: "Europe/London"
+      entity-framework:
+        patterns:
+          - "Microsoft.EntityFrameworkCore.*"
+        update-types:
+          - "minor"
+          - "patch"
 
-    groups:
-      all-dependencies:
+      analyzers:
+        patterns:
+          - "*.Analyzers"
+          - "*Analyzer*"
+          - "SonarAnalyzer.*"
+        update-types:
+          - "minor"
+          - "patch"
+
+      other:
         patterns:
           - "*"
+        update-types:
+          - "minor"
+          - "patch"
 
     ignore:
       - dependency-name: "BlazorMonaco"
