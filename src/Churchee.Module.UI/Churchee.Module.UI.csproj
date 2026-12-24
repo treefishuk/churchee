@@ -25,7 +25,7 @@
 	
   <ItemGroup>
     <PackageReference Include="AngleSharp" Version="1.10.0" />
-    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.14" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup>
