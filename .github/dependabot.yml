@@ -14,21 +14,7 @@ updates:
       microsoft:
         patterns:
           - "System.*"
-          - "Microsoft.Extensions.*"
-        update-types:
-          - "minor"
-          - "patch"
-
-      aspnetcore:
-        patterns:
-          - "Microsoft.AspNetCore.*"
-        update-types:
-          - "minor"
-          - "patch"
-
-      entity-framework:
-        patterns:
-          - "Microsoft.EntityFrameworkCore.*"
+          - "Microsoft.*"
         update-types:
           - "minor"
           - "patch"

@@ -26,12 +26,14 @@ jobs:
       run: dotnet restore Churchee.sln
 
     - name: Install SonarScanner
+      if: github.actor != 'dependabot[bot]'
       run: dotnet tool install --global dotnet-sonarscanner
 
     - name: Install dotnet-coverage
       run: dotnet tool install --global dotnet-coverage
 
     - name: SonarCloud begin
+      if: github.actor != 'dependabot[bot]' 
       env:
         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         SONAR_PROJECT_KEY: ${{ secrets.SONAR_PROJECT_KEY }}
@@ -49,10 +51,16 @@ jobs:
     - name: Build
       run: dotnet build Churchee.sln --no-restore
 
+    - name: Test
+      if: github.actor == 'dependabot[bot]'
+      run: dotnet test Churchee.sln --no-build
+
     - name: Test with coverage
+      if: github.actor != 'dependabot[bot]'
       run: dotnet test Churchee.sln --no-build --collect:"XPlat Code Coverage;Format=cobertura,opencover"
 
     - name: SonarCloud end
+      if: github.actor != 'dependabot[bot]'  
       env:
         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
       run: dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
